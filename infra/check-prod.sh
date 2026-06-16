@@ -6,9 +6,11 @@ cd "${SCRIPT_DIR}"
 
 docker compose --env-file .env.prod -f docker-compose.prod.yml ps
 echo
-docker compose --env-file .env.prod -f docker-compose.prod.yml logs --tail=80 caddy
-echo
 docker compose --env-file .env.prod -f docker-compose.prod.yml logs --tail=80 backend
+echo
+docker compose --env-file .env.prod -f docker-compose.prod.yml logs --tail=80 public
+echo
+docker compose --env-file .env.prod -f docker-compose.prod.yml logs --tail=80 admin
 echo
 curl -I -s https://ncihl.gov.sd || true
 echo

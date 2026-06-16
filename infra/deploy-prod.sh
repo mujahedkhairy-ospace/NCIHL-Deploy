@@ -9,10 +9,10 @@ if [[ ! -f .env.prod ]]; then
   exit 1
 fi
 
-echo "Checking ports 80 and 443..."
-if ss -ltn '( sport = :80 or sport = :443 )' | grep -q LISTEN; then
-  echo "Port 80 or 443 is already in use. Resolve that before deployment."
-  ss -ltnp '( sport = :80 or sport = :443 )' || true
+echo "Checking localhost app ports 3100, 3101, 5100..."
+if ss -ltn '( sport = :3100 or sport = :3101 or sport = :5100 )' | grep -q LISTEN; then
+  echo "Port 3100, 3101, or 5100 is already in use. Resolve that before deployment."
+  ss -ltnp '( sport = :3100 or sport = :3101 or sport = :5100 )' || true
   exit 1
 fi
 
@@ -24,6 +24,12 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml build --no-cache
 
 echo "Starting stack..."
 docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+
+echo "Installing nginx site config..."
+cp "${SCRIPT_DIR}/nginx-ncihl.conf" /etc/nginx/sites-available/ncihl.gov.sd
+ln -sfn /etc/nginx/sites-available/ncihl.gov.sd /etc/nginx/sites-enabled/ncihl.gov.sd
+nginx -t
+systemctl reload nginx
 
 echo "Current status:"
 docker compose --env-file .env.prod -f docker-compose.prod.yml ps

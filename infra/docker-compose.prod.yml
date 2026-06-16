@@ -1,23 +1,4 @@
 services:
-  caddy:
-    image: caddy:2.8-alpine
-    restart: unless-stopped
-    depends_on:
-      - public
-      - admin
-      - backend
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    networks:
-      - web
-
   mongo:
     image: mongo:7
     restart: unless-stopped
@@ -43,6 +24,8 @@ services:
       - mongo
     networks:
       - web
+    ports:
+      - "127.0.0.1:5100:5000"
 
   public:
     build:
@@ -62,6 +45,8 @@ services:
       - backend
     networks:
       - web
+    ports:
+      - "127.0.0.1:3100:3000"
 
   admin:
     build:
@@ -83,11 +68,11 @@ services:
       - backend
     networks:
       - web
+    ports:
+      - "127.0.0.1:3101:3000"
 
 volumes:
   mongo_data:
-  caddy_data:
-  caddy_config:
 
 networks:
   web:

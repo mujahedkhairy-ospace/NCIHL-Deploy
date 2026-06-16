@@ -7,13 +7,13 @@ This repo is prepared for a Docker-based VPS deployment that does not use host p
 - Public site: `https://ncihl.gov.sd`
 - Admin site: `https://ncihl.gov.sd/admin`
 - Backend API: `https://ncihl.gov.sd/api`
-- Reverse proxy / TLS: Caddy on host ports `80` and `443`
+- Reverse proxy / TLS: existing host nginx on port `80`
 - MongoDB: internal container only, no host port exposure
 
 ## Files already prepared
 
 - Compose stack: `infra/docker-compose.prod.yml`
-- Reverse proxy config: `infra/Caddyfile`
+- Nginx site config: `infra/nginx-ncihl.conf`
 - Production env file: `infra/.env.prod`
 - VPS bootstrap script: `infra/bootstrap-vps.sh`
 - Deploy script: `infra/deploy-prod.sh`
@@ -73,12 +73,12 @@ Do not change:
 - `PUBLIC_DOMAIN=ncihl.gov.sd`
 - `COOKIE_DOMAIN=.ncihl.gov.sd`
 
-### 3. Make sure ports 80 and 443 are free
+### 3. Make sure localhost app ports are free
 
 Run:
 
 ```bash
-ss -ltnp '( sport = :80 or sport = :443 )'
+ss -ltnp '( sport = :3100 or sport = :3101 or sport = :5100 )'
 ```
 
 If nothing important is listening there, continue.
@@ -94,10 +94,12 @@ cd /opt/ncihl/infra
 
 That script will:
 
-- check ports `80` and `443`
+- check ports `3100`, `3101`, and `5100`
 - validate the compose file
 - build all images
 - start the stack
+- install the nginx site config
+- reload nginx
 
 ### 5. Verify
 
@@ -151,6 +153,7 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml down
 ## Notes
 
 - This setup intentionally avoids publishing backend/admin/public app ports on the host.
-- Only `80` and `443` are exposed publicly.
+- Host nginx remains the only public listener.
+- The apps bind only to `127.0.0.1:3100`, `127.0.0.1:3101`, and `127.0.0.1:5100`.
 - The backend cookie domain is configurable through `COOKIE_DOMAIN`.
 - The admin app is deployed under `/admin`.
